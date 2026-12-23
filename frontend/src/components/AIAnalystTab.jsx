@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getAISignals, getAISignalsDates, getAISignalsSummary, getTradeHistory } from '../services/stock_api';
+import SignalDateNote from './SignalDateNote';
 import { SkeletonCard, SkeletonChart } from './SkeletonLoader';
 import { AlertTriangle } from 'lucide-react';
 import {
@@ -239,6 +240,8 @@ const AIAnalystTab = ({ onSelectStock }) => {
                                 Thông tin tham khảo, <strong style={{ color: '#C9A96E' }}>không phải khuyến nghị đầu tư</strong>. Đầu tư chứng khoán có rủi ro mất vốn.
                             </span>
                         </div>
+
+                        <SignalDateNote model="ai" date={selectedDate} />
 
                         {/* Summary Stats */}
                         {summary.length > 0 && (

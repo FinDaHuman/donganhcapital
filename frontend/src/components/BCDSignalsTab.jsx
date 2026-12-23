@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import SignalDateNote from './SignalDateNote';
 import { SkeletonCard, SkeletonChart } from './SkeletonLoader';
 import { TrendingDown, BarChart2 } from 'lucide-react';
 import {
@@ -380,6 +381,8 @@ const BCDSignalsTab = ({ onSelectStock, onTabChange }) => {
                                 Past performance does not guarantee future results.
                             </span>
                         </div>
+
+                        <SignalDateNote model="bcd" date={date} />
 
                         {/* Summary Stats */}
                         {summary.length > 0 && (
