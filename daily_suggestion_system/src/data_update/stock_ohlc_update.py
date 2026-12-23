@@ -14,6 +14,11 @@ from data_access.db_connection import get_engine
 REQUEST_SPACING_SECONDS = 4
 RATE_LIMIT_BACKOFF_SECONDS = 60
 RETURN_LOOKBACK_DAYS = 10
+# KBS failures in a row before the rest of the run asks VCI first.
+KBS_FAILURE_LIMIT = 3
+# Tickers in a row that BOTH sources failed before the run gives up. Retrying all
+# 225 took the full 60-minute job limit on 2026-12-15; the late schedule retries.
+DEAD_TICKER_LIMIT = 5
 
 
 class StockDataUpdater:
@@ -27,6 +32,7 @@ class StockDataUpdater:
 
         self.stock_list = self._load_stock_list()
         self.failed_tickers = []
+        self.kbs_failures = 0
 
     def _load_stock_list(self):
         with open(self.stock_list_path, "r", encoding="utf-8-sig") as f:
@@ -88,7 +94,37 @@ class StockDataUpdater:
             ).fetchall()
         return {stock_id: pd.to_datetime(day) for stock_id, day in rows if day is not None}
 
+    def _vci_history(self, stock_id, last_stored):
+        """Same bars from VCI, or None if it cannot serve them.
+
+        Prices matched KBS on 12 tickers over 2026-12-01..22. VCI also emits bars
+        for days with no trade, or only odd lots (under 100 shares); KBS has
+        neither, so drop them. Empty means the ticker has stopped trading, and is
+        only returned when the database agrees.
+        """
+        try:
+            df = history(stock_id, start=self.fetch_from_date, end=self.to_date,
+                         interval="1d", source="VCI")
+            df = df[df["volume"] >= 100]
+        except Exception as e:
+            if not (isinstance(e, ValueError) and "returned no" in str(e)):
+                print(f"{stock_id} VCI fallback error:", e)
+                return None
+            df = pd.DataFrame()
+        if df.empty:
+            if last_stored is not None and last_stored < pd.to_datetime(self.fetch_from_date):
+                print(f"{stock_id}: no recent trades on VCI; latest stored candle {last_stored.strftime('%Y-%m-%d')}, skipping without failure.")
+                return pd.DataFrame()
+            return None
+        print(f"{stock_id}: using VCI")
+        return df
+
     def _download_with_retry(self, stock_id, max_retry=5, last_stored=None):
+        if self.kbs_failures >= KBS_FAILURE_LIMIT:
+            df = self._vci_history(stock_id, last_stored)
+            if df is not None:
+                return df
+
         for attempt in range(max_retry):
             try:
                 df = history(
@@ -98,6 +134,7 @@ class StockDataUpdater:
                     interval="1d",
                 )
 
+                self.kbs_failures = 0
                 if df is not None and len(df) > 0:
                     return df
 
@@ -142,6 +179,14 @@ class StockDataUpdater:
 
                 print(f"{stock_id} retry {attempt + 1}/{max_retry} error:", e)
 
+                # KBS is broken rather than empty: take the bars from VCI instead.
+                if not (isinstance(e, ValueError) and "returned no" in str(e)):
+                    if attempt == 0:
+                        self.kbs_failures += 1
+                    df = self._vci_history(stock_id, last_stored)
+                    if df is not None:
+                        return df
+
                 error_text = str(e).lower()
                 if "rate limit" in error_text or "giới hạn api" in error_text:
                     time.sleep(RATE_LIMIT_BACKOFF_SECONDS)
@@ -157,6 +202,8 @@ class StockDataUpdater:
         previous_closes = self._previous_closes()
         latest_stored = self._latest_stored_dates()
 
+        dead_in_a_row = 0
+
         for stock_id in self.stock_list:
             print(f"Downloading {stock_id}")
 
@@ -165,7 +212,14 @@ class StockDataUpdater:
 
             if df is None:
                 self.failed_tickers.append(stock_id)
+                dead_in_a_row += 1
+                if dead_in_a_row >= DEAD_TICKER_LIMIT:
+                    raise RuntimeError(
+                        f"KBS and VCI both failed for {dead_in_a_row} tickers in a row "
+                        f"(last: {stock_id}); giving up"
+                    )
                 continue
+            dead_in_a_row = 0
 
             if len(df) == 0:
                 print(f"No data {stock_id}")

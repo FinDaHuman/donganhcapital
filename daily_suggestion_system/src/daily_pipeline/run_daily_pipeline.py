@@ -182,6 +182,23 @@ def run():
         exit_code = 1
 
     # ==============================
+    # STEP 8: FRESHNESS CHECK
+    # ==============================
+
+    logger.info("=" * 50)
+    logger.info("STEP 8: FRESHNESS CHECK")
+    logger.info("=" * 50)
+
+    # A green run only proves the steps did not crash. This proves the signals
+    # users see belong to the last closed session.
+    try:
+        from freshness_check import check_freshness
+        logger.info(f"Signals are current for {check_freshness()}")
+    except Exception as e:
+        logger.error(f"Freshness check failed: {e}")
+        exit_code = 1
+
+    # ==============================
     # DONE
     # ==============================
 

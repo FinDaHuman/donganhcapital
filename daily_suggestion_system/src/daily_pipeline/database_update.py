@@ -4,7 +4,10 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 import logging
-from datetime import datetime, timedelta
+from datetime import timedelta
+
+sys.path.append(str(Path(__file__).resolve().parents[3] / 'backend'))
+from market_calendar import last_closed_day
 
 from data_update.stock_ohlc_update import StockDataUpdater
 from data_update.vnindex_ohlc_update import update_vnindex_ohlc
@@ -33,7 +36,8 @@ STOCK_LIST_PATH = str(Path(__file__).resolve().parents[1] / "stock_list.txt")
 def update_database_today():
     errors = []
 
-    today = datetime.today()
+    # Never request a session that is still open: its bar is not a closing price.
+    today = last_closed_day()
     # 10 days, not 3. The window is what lets this table repair itself after a
     # missed run, so it has to be wider than the longest plausible outage. A
     # 3-day window could not reach 2026-07-31: no run happened between Jul 31

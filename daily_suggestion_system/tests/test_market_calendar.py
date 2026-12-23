@@ -26,8 +26,8 @@ class CalendarTests(unittest.TestCase):
         self.assertTrue(is_trading_day(date(2026, 9, 3)))
 
     def test_unknown_year_does_not_silently_accept_data(self):
-        with self.assertRaisesRegex(ValueError, 'calendar missing for 2027'):
-            is_trading_day(date(2027, 1, 4))
+        with self.assertRaisesRegex(ValueError, 'calendar missing for 2028'):
+            is_trading_day(date(2028, 1, 4))
 
     def test_filters_rows_and_preserves_real_sessions(self):
         frame = pd.DataFrame({'time': ['2026-08-28 09:00', '2026-08-31 09:00',

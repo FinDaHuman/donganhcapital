@@ -156,7 +156,7 @@ def build_dataset():
 # SAVE DB SIGNAL
 # ===============================
 
-def save_db_signal(df):
+def save_db_signal(df, session_date):
     if df is None or len(df) == 0:
         return
 
@@ -166,8 +166,10 @@ def save_db_signal(df):
             logger.warning("No DB engine available for saving signals.")
             return
 
-        date_str = datetime.today().strftime("%Y-%m-%d")
-        
+        # The session that was scored, not the day the job ran: a late run would
+        # otherwise file one session's signals under the next date.
+        date_str = pd.Timestamp(session_date).strftime("%Y-%m-%d")
+
         signals = df[
             ["stock_id", "entry_price", "tp_price", "sl_price", "prob"]
         ].copy()
@@ -211,7 +213,7 @@ def save_db_signal(df):
 # SAVE DB SUMMARY
 # ===============================
 
-def save_db_summary(signal_count):
+def save_db_summary(signal_count, session_date):
     """Save daily signal count to daily_signal_summary table."""
     try:
         engine = get_engine()
@@ -219,7 +221,7 @@ def save_db_summary(signal_count):
             logger.warning("No DB engine available for saving summary.")
             return
 
-        date_str = datetime.today().strftime("%Y-%m-%d")
+        date_str = pd.Timestamp(session_date).strftime("%Y-%m-%d")
 
         with engine.begin() as conn:
             query = text("""
@@ -258,7 +260,7 @@ def predict_today():
 
     if len(today_df) == 0:
         logger.info("No breakout today")
-        save_db_summary(0)
+        save_db_summary(0, today)
         return
 
 
@@ -294,7 +296,7 @@ def predict_today():
 
     if len(today_df) == 0:
         logger.info("No stock today (filtered)")
-        save_db_summary(0)
+        save_db_summary(0, today)
         return
 
 
@@ -337,7 +339,7 @@ def predict_today():
 
     if len(today_df) == 0:
         logger.info("No stock today (missing features)")
-        save_db_summary(0)
+        save_db_summary(0, today)
         return
 
 
@@ -439,12 +441,12 @@ def predict_today():
     # Each write is attempted independently: one failing table should not stop
     # the others from landing. The run still ends red if any of them failed.
     try:
-        save_db_signal(today_df)
+        save_db_signal(today_df, today)
     except Exception as e:
         write_errors.append(f"ai_signals: {e}")
 
     try:
-        save_db_summary(len(today_df))
+        save_db_summary(len(today_df), today)
     except Exception as e:
         write_errors.append(f"daily_signal_summary: {e}")
 
