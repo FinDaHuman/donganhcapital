@@ -82,5 +82,73 @@ class QuietTickerTests(unittest.TestCase):
         self.assertIsNone(self.download(ValueError('KBS returned no 1d data for LGC'), None))
 
 
+class FallbackTests(unittest.TestCase):
+    """KBS broken (2026-12-15: 'Invalid date 07:00' for every ticker)."""
+
+    def updater(self, module, tickers):
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as listed:
+            listed.write(','.join(tickers))
+        updater = module.StockDataUpdater(listed.name, '2026-12-05', '2026-12-15')
+        updater._previous_closes = lambda: {}
+        updater._latest_stored_dates = lambda: {}
+        return updater
+
+    def run_fetch(self, tickers, answer):
+        module, calls = load_updater(), []
+
+        def history(stock_id, source='KBS', **_):
+            calls.append((stock_id, source))
+            return answer(stock_id, source)
+
+        updater = self.updater(module, tickers)
+        # Started here, not in a `with`: the test calls fetch_all after this returns.
+        for patcher in (patch.object(module, 'history', side_effect=history),
+                        patch.object(module.time, 'sleep'), patch('builtins.print')):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        return updater, calls, updater.fetch_all
+
+    def test_broken_kbs_uses_vci_and_stops_asking_kbs(self):
+        def answer(stock_id, source):
+            if source == 'KBS':
+                raise ValueError('Unknown datetime string format, unable to parse: Invalid date 07:00')
+            frame = bars(['2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15'], [10.0, 10.0, 10.0, 11.0])
+            frame['volume'] = [500, 0, 4, 500]
+            return frame
+
+        tickers = ['AAA', 'ABB', 'ACB', 'ACG', 'ACV']
+        updater, calls, fetch = self.run_fetch(tickers, answer)
+        result = fetch()
+        self.assertEqual(updater.failed_tickers, [])
+        # No-trade and odd-lot bars are dropped, so 12-15 is measured from 12-10.
+        self.assertEqual(result.Ngay.unique().tolist(), [pd.Timestamp('2026-12-15')])
+        self.assertAlmostEqual(result['return'].iloc[0], 0.1)
+        self.assertEqual({t for t, source in calls if source == 'KBS'}, {'AAA', 'ABB', 'ACB'})
+
+    def test_dormant_ticker_is_skipped_only_when_the_database_agrees(self):
+        def answer(stock_id, source):
+            if source == 'KBS':
+                raise ConnectionError('down')
+            frame = bars(['2026-12-14'], [10.0])
+            frame['volume'] = 0
+            return frame
+
+        for last_stored, failed in (('2026-04-29', []), ('2026-12-14', ['LGC'])):
+            with self.subTest(last_stored=last_stored):
+                updater, _, fetch = self.run_fetch(['LGC'], answer)
+                updater._latest_stored_dates = lambda: {'LGC': pd.Timestamp(last_stored)}
+                self.assertTrue(fetch().empty)
+                self.assertEqual(updater.failed_tickers, failed)
+
+    def test_gives_up_when_both_sources_are_dead(self):
+        def answer(stock_id, source):
+            raise ConnectionError('down')
+
+        _, calls, fetch = self.run_fetch([f'T{n:02}' for n in range(20)], answer)
+        with self.assertRaisesRegex(RuntimeError, 'both failed for 5 tickers'):
+            fetch()
+        self.assertEqual(len({t for t, _ in calls}), 5)
+
+
 if __name__ == '__main__':
     unittest.main()

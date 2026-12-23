@@ -50,23 +50,30 @@ jobs:
             echo "should_run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          today=$(date -u +%Y-%m-%d)
-          # Count today's OTHER runs that already succeeded or are still going.
+          # The last market close, 08:00 UTC = 15:00 VN. This schedule can slip
+          # past midnight, so "today" is the wrong window: on 2026-12-16 it ran at
+          # 10:21 VN for the day before, counted as that day's run, and the real
+          # after-close run was skipped.
+          since=$(date -u +%Y-%m-%dT08:00:00Z)
+          if [ "$(date -u +%H)" -lt 8 ]; then
+            since=$(date -u -d yesterday +%Y-%m-%dT08:00:00Z)
+          fi
+          # Count OTHER runs since then that succeeded or are still going.
           # THIS_RUN must be excluded or the guard sees its own in-progress run
           # and always skips. A FAILED earlier run deliberately does not count,
           # so this schedule then acts as the retry.
           n=$(gh api "repos/$REPO/actions/workflows/daily-pipeline.yml/runs?per_page=50" \
             --jq "[.workflow_runs[]
                    | select(.id != ($THIS_RUN|tonumber))
-                   | select(.created_at | startswith(\"$today\"))
+                   | select(.created_at >= \"$since\")
                    | select(.conclusion == \"success\" or .status != \"completed\")]
                   | length")
-          echo "Other runs today already done or running: $n"
+          echo "Other runs since $since already done or running: $n"
           if [ "${n:-0}" -gt 0 ]; then
-            echo "Work for $today is already covered - skipping this late schedule."
+            echo "That session is already covered - skipping this late schedule."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Nothing has run today - this schedule will do the work."
+            echo "Nothing has run since the close - this schedule will do the work."
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -82,12 +89,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           lfs: true  # Pull Git LFS files (breakout_model.pkl)
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           cache: 'pip'

@@ -4,7 +4,7 @@ Run with: python -m unittest discover -s daily_suggestion_system/tests
 """
 
 import importlib.util
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 import sys
 from types import ModuleType
@@ -60,8 +60,7 @@ class UpdateWindowTests(unittest.TestCase):
 
                 module.StockDataUpdater.side_effect = updater
                 module.update_vnindex_ohlc.side_effect = fetch
-                with patch.object(module, 'datetime') as clock:
-                    clock.today.return_value = datetime.fromisoformat(run_day)
+                with patch.object(module, 'last_closed_day', return_value=date.fromisoformat(run_day)):
                     # The second execution must still accept the same historical bars.
                     module.update_database_today()
                     module.update_database_today()
