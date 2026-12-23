@@ -16,6 +16,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, User, AlertCircle, Chec
 import { useAuth } from '../context/AuthContext';
 import { detectInAppBrowser, getMobileOS, getSystemBrowserUrl } from '../utils/inAppBrowser';
 import { LEGAL_VERSIONS } from '../legal/versions';
+import { SITE_CLOSING, CLOSING_DATE } from '../utils/siteClosing';
 
 // Consent must survive the Google OAuth redirect, which destroys React state.
 // sessionStorage (not localStorage) so it dies with the tab and cannot leak into
@@ -272,6 +273,8 @@ const AuthPage = ({ onTabChange, initialMode = 'login' }) => {
         setLoginFailed(false);
     };
 
+    const signupsClosed = SITE_CLOSING && mode === 'register';
+
     const goToMode = (next) => {
         setMode(next);
         setError('');
@@ -372,11 +375,13 @@ const AuthPage = ({ onTabChange, initialMode = 'login' }) => {
                                     color: 'var(--text-primary)',
                                 }}
                             >
-                                {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Create Account' : 'Reset Password'}
+                                {mode === 'login' ? 'Welcome Back' : signupsClosed ? 'Sign-ups Are Closed' : mode === 'register' ? 'Create Account' : 'Reset Password'}
                             </h1>
                             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                                 {mode === 'login'
                                     ? 'Sign in to access your AI trading dashboard.'
+                                    : signupsClosed
+                                        ? `DongAnh Capital closes on ${CLOSING_DATE} and is no longer accepting new accounts.`
                                     : mode === 'register'
                                         ? 'Join to unlock AI-powered market intelligence.'
                                         : "Enter your email and we'll send you a reset link."}
@@ -468,8 +473,24 @@ const AuthPage = ({ onTabChange, initialMode = 'login' }) => {
                         </form>
                     )}
 
+                    {signupsClosed && (
+                        <button
+                            type="button"
+                            onClick={switchMode}
+                            className="w-full py-3.5 rounded-xl font-semibold text-sm cursor-pointer"
+                            style={{
+                                background: 'var(--gold-dim)',
+                                color: 'var(--gold-primary)',
+                                border: '1px solid var(--gold-primary)',
+                                fontFamily: "'Outfit', sans-serif",
+                            }}
+                        >
+                            Sign in to an existing account
+                        </button>
+                    )}
+
                     {/* Google + email/password (login & register only) */}
-                    {mode !== 'forgot' && (
+                    {mode !== 'forgot' && !signupsClosed && (
                     <>
                     {/* In-app browser notice — Google sign-in is blocked inside
                         Facebook/Messenger/Instagram/X webviews. Guide the user

@@ -35,6 +35,7 @@ from db.connection import get_engine
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
+from utils.closing import require_signups_open
 from utils.security import (
     hash_password, verify_password,
     create_access_token, create_refresh_token,
@@ -461,6 +462,7 @@ async def register(body: RegisterRequest, request: Request, response: Response, 
     as FALSE. A verification link is emailed in the background; the Pro trial
     claim is gated until the user clicks it.
     """
+    require_signups_open()
     _guard_auth_request(request, body.email)
 
     engine = get_engine()
@@ -1292,6 +1294,8 @@ async def google_oauth_callback(
             )
             user = dict(result.mappings().first())
         else:
+            require_signups_open()
+
             # Consent replayed from sessionStorage across the OAuth redirect.
             # Absent → NULL, and the re-consent prompt handles it. Never deemed.
             terms_v = body.terms_version if body.accepted_terms else None

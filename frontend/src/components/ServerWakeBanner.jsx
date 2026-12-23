@@ -92,7 +92,7 @@ const ServerWakeBanner = () => {
                 // It stacks vertically on narrow screens and grows to ~140px,
                 // which a fixed offset would sit inside — and since this toast
                 // outranks it in z-order, that covered its Accept button.
-                bottom: 'calc(var(--cookie-bar-height, 0px) + 1rem)',
+                bottom: 'calc(var(--cookie-bar-height, 0px) + var(--closing-bar-height, 0px) + 1rem)',
                 transform: 'translateX(-50%)',
                 zIndex: 9999,
                 maxWidth: '34rem',
