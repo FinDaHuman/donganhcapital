@@ -11,6 +11,7 @@ import { AccessGuard } from './components/AccessGate';
 import LegalFooter from './components/LegalFooter';
 import CookieConsent from './components/CookieConsent';
 import ServerWakeBanner from './components/ServerWakeBanner';
+import ClosingNotice from './components/ClosingNotice';
 import { warmUp } from './services/serverWake';
 import ReconsentModal from './components/ReconsentModal';
 import { LEGAL_TABS } from './legal/routes';
@@ -518,6 +519,8 @@ function App() {
             {/* Cold-start notice — every tab and the landing page, signed in or not.
                 A fixed overlay, so no view's own header can draw over it. */}
             <ServerWakeBanner />
+
+            <ClosingNotice onTabChange={handleTabChange} />
 
             <CookieConsent onTabChange={handleTabChange} activeTab={activeTab} />
 

@@ -33,6 +33,7 @@ from utils.security import (
     get_client_ip, request_from_edge, edge_header_present,
     check_identity_rate_limit, EDGE_SHARED_SECRET,
 )
+from utils.closing import require_signups_open
 from utils.legal import NOTICE_HEADER, with_notice, FRONTEND_URL as _LEGAL_FRONTEND_URL, PUBLIC_API_URL
 
 # Disable GPU for lighter inference if needed
@@ -1130,6 +1131,8 @@ async def subscribe_email(body: SubscribeRequest, request: Request, background_t
       6. Opaque response (never reveal if email existed)
       7. Double opt-in, with a 1/hour resend throttle enforced in SQL
     """
+    require_signups_open()
+
     # Layer 4: Rate limiting
     client_ip = get_client_ip(request)
     if not _check_subscribe_rate(client_ip):

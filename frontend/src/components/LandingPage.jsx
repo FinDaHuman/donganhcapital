@@ -16,6 +16,7 @@ import {
 } from './LandingSections';
 import { StarMark } from './StarMark';
 import { useAuth } from '../context/AuthContext';
+import { SITE_CLOSING } from '../utils/siteClosing';
 
 /* ── Animation Variants ── */
 const containerVariants = {
@@ -521,7 +522,7 @@ const LandingPage = ({ onTabChange }) => {
                                 letterSpacing: '0.04em',
                             }}
                         >
-                            No credit card · No hidden fees · Free forever
+                            No credit card · No hidden fees{SITE_CLOSING ? '' : ' · Free forever'}
                         </motion.p>
 
                         {/* ── Dual CTA ── */}

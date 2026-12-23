@@ -289,6 +289,7 @@ Minimum backend variables:
 | `ALLOWED_ORIGINS` | Comma-separated frontend origins. Use exact origins when cookies are involved. |
 | `APP_ENV`, `COOKIE_SECURE`, `COOKIE_DOMAIN`, `COOKIE_SAMESITE` | Local/prod cookie behavior. Use `APP_ENV=local`, `COOKIE_SECURE=false`, and empty `COOKIE_DOMAIN` for localhost. |
 | `USE_XGB` | `true` by default; controls XGBoost predictor loading behavior. |
+| `SITE_CLOSING` | Unset by default. `true` blocks new accounts and mailing-list sign-ups; set `VITE_SITE_CLOSING=true` on the frontend with it. |
 | `EDGE_SHARED_SECRET` | **Latent safeguard — leave unset; not needed today.** When set, `CF-Connecting-IP`/`X-Forwarded-For` are trusted only on requests carrying a matching `X-DAC-Edge` header from a Cloudflare Transform Rule. Verified 2026-07-29 that IP spoofing is already impossible: `*.onrender.com` sits behind Render's own Cloudflare, which rejects client-supplied `CF-Connecting-IP` (403 error 1000) and sets a real one that outranks `X-Forwarded-For`. Only becomes relevant if the API moves off a Cloudflare-fronted origin. To enable: add the Transform Rule first, confirm `/api/health` shows `edge.header_present: true`, then set this — doing it in the other order puts every user in one rate-limit bucket. |
 
 Feature-specific backend variables:
