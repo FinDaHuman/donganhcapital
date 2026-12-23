@@ -5,8 +5,7 @@ https://staticfile.hsx.vn/Uploads/UploadDocuments/2428610/20251209%20-%20HOSE%20
 Settlement confirmation: https://vsdc.vn/en/ad/198931
 
 2027 source: HOSE's notice of 2026-12-11, listed at
-https://www.hsx.vn/vi/lich-giao-dich. The dates were copied from a third-party
-transcription of it, so check them against the notice itself.
+https://www.hsx.vn/vi/lich-giao-dich. All 13 dates checked against it on 2026-12-23.
 
 Add each year's announced exchange holidays before that year begins. Government
 make-up working Saturdays are not trading sessions. Unknown years fail explicitly

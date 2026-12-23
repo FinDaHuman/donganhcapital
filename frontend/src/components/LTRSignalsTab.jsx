@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import SignalDateNote from './SignalDateNote';
 import { SkeletonBlock } from './SkeletonLoader';
 import { TrendingUp, BarChart2, ChevronDown, ChevronRight } from 'lucide-react';
 
@@ -191,6 +192,8 @@ const LTRSignalsTab = ({ onSelectStock, onTabChange }) => {
                     </p>
                 )}
             </div>
+
+            <SignalDateNote model="ltr" date={date} />
 
             {/* Loading — skeletons mirror the layout they stand in for, per breakpoint,
                 so nothing reflows when the real rows land. */}
