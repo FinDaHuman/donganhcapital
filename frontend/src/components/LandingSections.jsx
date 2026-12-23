@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Activity, TrendingUp, BarChart3, LineChart,
     Lock, Calendar, Globe, Server, Database,
-    ChevronDown, ChevronUp, MapPin, Users, Mail, Facebook, Youtube, ShieldCheck,
+    ChevronDown, ChevronUp, MapPin, Users, Mail, Youtube, ShieldCheck,
     CheckCircle2, Clock, Send, ArrowRight,
     Bot, Brain, Target, Shield, Zap, BarChart2, Eye, Cpu,
     XCircle, TrendingDown, AlertTriangle, BarChart,
@@ -906,8 +906,8 @@ export const FutureSection = () => {
             <motion.div variants={itemVariants} className="text-center mt-12">
                 <p className="type-body-sm" style={{ color: 'var(--text-muted)' }}>
                     Want to shape our roadmap?{' '}
-                    <a href="https://www.facebook.com/profile.php?id=61590323739631" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors" style={{ color: 'var(--gold-primary)' }}>
-                        Join our community
+                    <a href="mailto:contact@donganhcapital.com" className="underline underline-offset-2 transition-colors" style={{ color: 'var(--gold-primary)' }}>
+                        Email us
                     </a>.
                 </p>
             </motion.div>
@@ -1383,11 +1383,6 @@ export const AboutUsSection = () => {
                     </div>
 
                     <div className="flex items-center gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8" style={{ borderTop: '1px solid var(--gold-border)' }}>
-                        <a href="https://www.facebook.com/profile.php?id=61590323739631" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer"
-                            title="Facebook"
-                            style={{ background: 'rgba(201,169,110,0.1)', border: '1px solid var(--gold-border)', color: 'var(--text-secondary)' }}>
-                            <Facebook size={18} />
-                        </a>
                         <a href="https://www.youtube.com/@DongAnhCapital" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer"
                             title="YouTube"
                             style={{ background: 'rgba(201,169,110,0.1)', border: '1px solid var(--gold-border)', color: 'var(--text-secondary)' }}>
@@ -1448,11 +1443,6 @@ export const FooterSection = ({ onTabChange }) => {
                     <div>
                         <h4 className="type-label mb-4" style={{ color: 'var(--text-secondary)' }}>Follow Us</h4>
                         <div className="flex items-center gap-3">
-                            <a href="https://www.facebook.com/profile.php?id=61590323739631" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer"
-                                title="Facebook"
-                                style={{ background: 'rgba(201,169,110,0.08)', border: '1px solid var(--gold-border)', color: 'var(--text-muted)' }}>
-                                <Facebook size={16} />
-                            </a>
                             <a href="https://www.youtube.com/@DongAnhCapital" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer"
                                 title="YouTube"
                                 style={{ background: 'rgba(201,169,110,0.08)', border: '1px solid var(--gold-border)', color: 'var(--text-muted)' }}>

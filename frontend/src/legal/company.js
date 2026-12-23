@@ -45,7 +45,6 @@ export const COMPANY = {
     locationEn: 'Hanoi, Vietnam',
 
     site: 'https://www.donganhcapital.com',
-    facebook: 'https://www.facebook.com/profile.php?id=61590323739631',
     youtube: 'https://www.youtube.com/@DongAnhCapital',
 
     // Governing law for both language versions.
